@@ -1,0 +1,91 @@
+import { useState, useEffect } from "react"; import { Card, CardContent } from "@/components/ui/card"; import { Button } from "@/components/ui/button"; import { Input } from "@/components/ui/input"; import { motion, AnimatePresence } from "framer-motion";
+
+export default function VipGenerator() { const [username, setUsername] = useState(""); const [loading, setLoading] = useState(false); const [progress, setProgress] = useState(0); const [result, setResult] = useState(""); const [showModal, setShowModal] = useState(false);
+
+useEffect(() => { let interval; if (loading) { interval = setInterval(() => { setProgress((prev) => { if (prev >= 100) { clearInterval(interval); setLoading(false); setShowModal(true); return 100; } return Math.min(prev + Math.floor(Math.random() * 15), 100); }); }, 500); } return () => clearInterval(interval); }, [loading]);
+
+const generate = () => { if (!username) { setResult("Введите ник!"); return; } setResult(""); setProgress(0); setLoading(true); };
+
+return ( <div className="min-h-screen flex items-center justify-center bg-[#f2f4ff] p-4 relative"> <Card className="w-full max-w-md rounded-2xl shadow-2xl border-2 border-pink-300"> <CardContent className="p-6 space-y-4"> <motion.h1 className="text-2xl font-bold text-center text-pink-500" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} > Adopt Me VIP Generator </motion.h1>
+
+<Input
+        placeholder="Введите Roblox ник"
+        value={username}
+        onChange={(e) => setUsername(e.target.value)}
+        className="border-pink-300"
+      />
+
+      <Button
+        onClick={generate}
+        disabled={loading}
+        className="w-full bg-pink-500 hover:bg-pink-600"
+      >
+        {loading ? "Генерация..." : "Получить VIP"}
+      </Button>
+
+      {loading && (
+        <div className="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+          <motion.div
+            className="h-full bg-green-400"
+            style={{ width: `${progress}%` }}
+            initial={{ width: 0 }}
+            animate={{ width: `${progress}%` }}
+          />
+        </div>
+      )}
+
+      {loading && (
+        <p className="text-center text-sm text-gray-600">
+          Подключение к серверам Roblox... ({progress}%)
+        </p>
+      )}
+
+      {result && (
+        <motion.div
+          className="text-center text-sm mt-4 text-red-500"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+        >
+          {result}
+        </motion.div>
+      )}
+
+      <p className="text-xs text-gray-400 text-center">
+        Demo проект. Не выдает реальные предметы.
+      </p>
+    </CardContent>
+  </Card>
+
+  <AnimatePresence>
+    {showModal && (
+      <motion.div
+        className="fixed inset-0 flex items-center justify-center bg-black/50"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+      >
+        <motion.div
+          className="bg-white rounded-2xl p-6 text-center shadow-2xl max-w-sm"
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          exit={{ scale: 0.8, opacity: 0 }}
+        >
+          <h2 className="text-xl font-bold text-green-500 mb-2">
+            Поздравляем!
+          </h2>
+          <p className="text-gray-700 mb-4">
+            Вы получили VIP в Adopt Me!
+          </p>
+          <Button
+            className="bg-pink-500 hover:bg-pink-600 w-full"
+            onClick={() => setShowModal(false)}
+          >
+            ОК
+          </Button>
+        </motion.div>
+      </motion.div>
+    )}
+  </AnimatePresence>
+</div>
+
+); }
